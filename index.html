@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lagozon.ai | AI Quick Challenge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    margin: 0;
+    background: linear-gradient(135deg, #eef2ff, #fdf4ff);
+    color: #1f2937;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 760px;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #4f46e5;
+}
+
+.subtitle {
+    font-size: 20px;
+    margin-top: 5px;
+    font-weight: 600;
+}
+
+.meta {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 30px;
+    border: 2px solid #e0e7ff;
+    box-shadow: 0 12px 30px rgba(79,70,229,0.12);
+    display: none;
+}
+
+.card.active {
+    display: block;
+}
+
+h2, h3 {
+    margin-top: 0;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: 2px solid #e5e7eb;
+    font-size: 15px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #6366f1;
+}
+
+#question-counter {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 10px;
+}
+
+#options-container {
+    margin-top: 20px;
+}
+
+.option {
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 2px solid #c7d2fe;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #eef2ff;
+    transition: all 0.2s ease;
+}
+
+.option:hover {
+    background: #e0e7ff;
+}
+
+.option.selected {
+    background: #4f46e5;
+    color: #ffffff;
+    border-color: #4f46e5;
+}
+
+.primary-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    background: #4f46e5;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.secondary-btn {
+    margin-top: 20px;
+    padding: 12px 20px;
+    background: #111827;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.qr-section {
+    margin-top: 25px;
+    text-align: center;
+}
+
+.qr-section img {
+    margin-top: 10px;
+    width: 140px;
+    height: 140px;
+}
+
+.score-list {
+    margin-top: 15px;
+    padding-left: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+<header>
+    <div class="logo">Lagozon.ai</div>
+    <div class="subtitle">AI QUICK CHALLENGE</div>
+    <div class="meta">5 Questions · Fun & Insightful · Enterprise Focus</div>
+</header>
+
+<!-- Start Screen -->
+<section id="start-screen" class="card active">
+    <h2>You’re Already Ahead of the Curve 🚀</h2>
+    <p>
+        This quick challenge highlights how closely your thinking aligns with
+        enterprise-grade AI adoption. No trick questions — just smart insights.
+    </p>
+
+    <input type="text" id="name" placeholder="Your Name">
+    <input type="text" id="company" placeholder="Company Name">
+    <input type="email" id="email" placeholder="Work Email">
+
+    <button class="primary-btn" onclick="startQuiz()">Start AI Quick Challenge</button>
+</section>
+
+<!-- Quiz Screen -->
+<section id="quiz-screen" class="card">
+    <div id="question-counter"></div>
+    <h3 id="question-text"></h3>
+    <div id="options-container"></div>
+    <button class="secondary-btn" onclick="nextQuestion()">Next / Submit</button>
+</section>
+
+<!-- Result Screen -->
+<section id="result-screen" class="card">
+    <h2 id="result-title"></h2>
+    <p id="score-text"></p>
+    <ul id="score-breakup" class="score-list"></ul>
+
+    <div id="result-message"></div>
+
+    <div class="qr-section">
+        <p>Scan to explore Enterprise AI Agent Consulting</p>
+        <img id="qr-code" alt="QR Code">
+    </div>
+
+    <button class="secondary-btn" onclick="restartQuiz()">Restart Quiz</button>
+</section>
+
+</div>
+
+<script>
+const allQuestions = [
+    { q: "Primary value of AI agents?", a: ["Replacing humans","Automating workflows","Only reports","Hardware boost"], c: 1 },
+    { q: "Key AI readiness factor?", a: ["Devices","Data governance","Social media","Internet"], c: 1 },
+    { q: "AI agents work best when?", a: ["No oversight","Integrated","IT only","Experimental"], c: 1 },
+    { q: "Risk without AI governance?", a: ["Cloud cost","Brand issues","Compliance","Speed"], c: 2 },
+    { q: "Top AI agent use today?", a: ["Facilities","Customer ops","Seating","Maintenance"], c: 1 },
+    { q: "AI improves via?", a: ["Manual updates","Feedback","Hardware","Fixed rules"], c: 1 },
+    { q: "AI agents mainly enhance?", a: ["Creativity","Decision speed","Office size","Hardware"], c: 1 },
+    { q: "Good AI strategy starts with?", a: ["Tools","Use cases","Ads","Hiring"], c: 1 },
+    { q: "Enterprise AI needs?", a: ["Speed","Security","Aesthetics","Volume"], c: 1 },
+    { q: "AI agents reduce?", a: ["Thinking","Manual effort","Governance","Cost clarity"], c: 1 }
+];
+
+let questions = [];
+let currentIndex = 0;
+let score = 0;
+let selectedOption = null;
+let scoreDetails = [];
+
+function startQuiz() {
+    const name = document.getElementById("name").value.trim();
+    const company = document.getElementById("company").value.trim();
+    const email = document.getElementById("email").value.trim();
+
+    if (!name || !company || !email || !email.includes("@")) {
+        alert("Please enter valid Name, Company and Email (must contain @)");
+        return;
+    }
+
+    questions = shuffle([...allQuestions]).slice(0,5);
+    currentIndex = 0;
+    score = 0;
+    scoreDetails = [];
+
+    document.getElementById("start-screen").classList.remove("active");
+    document.getElementById("quiz-screen").classList.add("active");
+
+    loadQuestion();
+}
+
+function loadQuestion() {
+    selectedOption = null;
+    document.getElementById("question-counter").innerText =
+        `Question ${currentIndex + 1} of 5`;
+
+    document.getElementById("question-text").innerText = questions[currentIndex].q;
+    const optionsContainer = document.getElementById("options-container");
+    optionsContainer.innerHTML = "";
+
+    questions[currentIndex].a.forEach((opt, index) => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.innerText = opt;
+        div.onclick = () => selectOption(div, index);
+        optionsContainer.appendChild(div);
+    });
+}
+
+function selectOption(el, idx) {
+    document.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+    el.classList.add("selected");
+    selectedOption = idx;
+}
+
+function nextQuestion() {
+    if (selectedOption === null) {
+        alert("Please select an answer to continue");
+        return;
+    }
+
+    const correct = selectedOption === questions[currentIndex].c;
+    const marks = correct ? 20 : 0;
+    score += marks;
+    scoreDetails.push(`Q${currentIndex+1}: ${marks}/20`);
+
+    currentIndex++;
+    currentIndex < 5 ? loadQuestion() : showResult();
+}
+
+function showResult() {
+    document.getElementById("quiz-screen").classList.remove("active");
+    document.getElementById("result-screen").classList.add("active");
+
+    document.getElementById("score-text").innerText = `Total Score: ${score}/100`;
+
+    const list = document.getElementById("score-breakup");
+    list.innerHTML = "";
+    scoreDetails.forEach(s => {
+        const li = document.createElement("li");
+        li.innerText = s;
+        list.appendChild(li);
+    });
+
+    document.getElementById("result-title").innerText =
+        score >= 80 ? "Excellent AI Readiness 🎉" : "Strong Foundations 👍";
+
+    document.getElementById("result-message").innerHTML =
+        "<p>Your responses show how aligned you already are with enterprise AI thinking.</p>";
+
+    document.getElementById("qr-code").src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://lagozon.com/enterprise-ai";
+}
+
+function restartQuiz() {
+    document.getElementById("result-screen").classList.remove("active");
+    document.getElementById("start-screen").classList.add("active");
+}
+
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+</script>
+
+</body>
+</html>
